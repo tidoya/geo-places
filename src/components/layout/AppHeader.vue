@@ -2,7 +2,9 @@
 
 <template>
   <header class="app-header">
-    <RouterLink to="/" class="app-header__title">GeoPlaces</RouterLink>
+    <div class="container">
+      <RouterLink to="/" class="app-header__title">GeoPlaces</RouterLink>
+    </div>
   </header>
 </template>
 
@@ -10,7 +12,7 @@
 .app-header {
   display: flex;
   align-items: center;
-  padding: 16px 24px;
+  padding: 16px 0;
   border-bottom: 1px solid rgba(128, 128, 128, 0.25);
 }
 

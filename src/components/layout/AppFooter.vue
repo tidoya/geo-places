@@ -1,7 +1,7 @@
 <script setup lang="ts"></script>
 
 <template>
-  <footer class="app-footer">GeoPlaces © 2026</footer>
+  <footer class="app-footer">GeoPlaces by tidoya © 2026</footer>
 </template>
 
 <style scoped>

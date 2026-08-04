@@ -1,18 +1,55 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { ref } from 'vue';
+import { PlacesSidebar } from '@/components/places';
+import { Button } from '@/components/common';
+import { useSidebarWidth } from '@/composables/useSidebarWidth';
+
+const { width: sidebarWidth, save: saveSidebarWidth } = useSidebarWidth();
+const collapsed = ref(false);
+</script>
 
 <template>
-  <main class="shell">
-    <h1>GeoPlaces</h1>
-    <p>Router is wired up. Stack: Vue 3 + TypeScript + Pinia + TanStack Query + MapLibre GL.</p>
-  </main>
+  <div class="home">
+    <PlacesSidebar
+      v-if="!collapsed"
+      v-model:width="sidebarWidth"
+      @toggle="collapsed = true"
+      @resize-end="saveSidebarWidth"
+    />
+    <Button
+      v-else
+      class="home__expand"
+      variant="secondary"
+      size="sm"
+      @click="collapsed = false"
+    >
+      Show places
+    </Button>
+    <div class="home__map">Map placeholder</div>
+  </div>
 </template>
 
 <style scoped>
-.shell {
+.home {
+  position: relative;
+  display: flex;
   height: 100%;
+  overflow: hidden;
+}
+
+.home__expand {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+}
+
+.home__map {
+  flex: 1;
+  min-width: 0;
   display: grid;
   place-content: center;
-  text-align: center;
-  gap: 8px;
+  color: rgba(128, 128, 128, 0.6);
+  border-left: 1px solid rgba(128, 128, 128, 0.25);
 }
 </style>

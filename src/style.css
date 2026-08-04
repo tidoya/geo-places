@@ -35,3 +35,9 @@ textarea,
 select {
   font: inherit;
 }
+
+.container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
