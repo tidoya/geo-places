@@ -1,1 +1,1 @@
-export { default as PlacesSidebar } from './PlacesSidebar.vue'
+export { default as PlacesSidebar } from './PlacesSidebar.vue';

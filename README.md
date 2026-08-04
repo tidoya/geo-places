@@ -11,14 +11,14 @@ Built with **Vue 3 · TypeScript · Pinia · TanStack Query · MapLibre GL JS**.
 
 ## Stack
 
-| Layer    | Tech |
-| -------- | ---- |
-| Framework | [Vue 3](https://vuejs.org/) `<script setup>` + TypeScript |
-| Build    | [Vite](https://vitejs.dev/) |
-| State    | [Pinia](https://pinia.vuejs.org/) |
+| Layer        | Tech                                                                        |
+| ------------ | --------------------------------------------------------------------------- |
+| Framework    | [Vue 3](https://vuejs.org/) `<script setup>` + TypeScript                   |
+| Build        | [Vite](https://vitejs.dev/)                                                 |
+| State        | [Pinia](https://pinia.vuejs.org/)                                           |
 | Server-state | [TanStack Query](https://tanstack.com/query/latest) (`@tanstack/vue-query`) |
-| Maps     | [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) |
-| Tiles    | [OpenFreeMap](https://openfreemap.org/) — free, no API key |
+| Maps         | [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)                 |
+| Tiles        | [OpenFreeMap](https://openfreemap.org/) — free, no API key                  |
 
 ## Getting started
 
@@ -74,7 +74,7 @@ type Place = {
 
 1. **Map first** — render MapLibre GL using `VITE_MAP_STYLE_URL`. No API key. Handle resize and clean up the map instance on unmount.
 2. **Data via TanStack Query** — `useQuery` for the places list (with `isLoading` / `isError` / `refetch`), `useMutation` for create / update / delete. Invalidate or optimistically update the list cache after mutations.
-3. **List + map sync** — selected place is shared between panel and map (Pinia is the single source of truth for *UI state*: selection, filters, viewport).
+3. **List + map sync** — selected place is shared between panel and map (Pinia is the single source of truth for _UI state_: selection, filters, viewport).
 4. **Markers** — one marker per place; the selected one is visually distinct. Clicking a marker selects the place (and vice versa).
 5. **Add on click** — a click on the map opens an "add place" form pre-filled with coordinates; on submit the place is created through a mutation.
 6. **Edit & delete** — from the detail card, with confirmation for delete.

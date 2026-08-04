@@ -1,7 +1,7 @@
-import { createColumnHelper } from '@tanstack/vue-table'
-import type { Place } from '@/models/Place'
+import { createColumnHelper } from '@tanstack/vue-table';
+import type { Place } from '@/models/Place';
 
-const columnHelper = createColumnHelper<Place>()
+const columnHelper = createColumnHelper<Place>();
 
 export const placesColumns = [
   columnHelper.accessor('name', {
@@ -16,4 +16,4 @@ export const placesColumns = [
     header: () => 'Rating',
     cell: (info) => info.getValue()?.toFixed(1) ?? '—',
   }),
-]
+];

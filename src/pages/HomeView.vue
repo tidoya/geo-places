@@ -10,21 +10,8 @@ const collapsed = ref(false);
 
 <template>
   <div class="home">
-    <PlacesSidebar
-      v-if="!collapsed"
-      v-model:width="sidebarWidth"
-      @toggle="collapsed = true"
-      @resize-end="saveSidebarWidth"
-    />
-    <Button
-      v-else
-      class="home__expand"
-      variant="secondary"
-      size="sm"
-      @click="collapsed = false"
-    >
-      Show places
-    </Button>
+    <PlacesSidebar v-if="!collapsed" v-model:width="sidebarWidth" @toggle="collapsed = true" @resize-end="saveSidebarWidth" />
+    <Button v-else class="home__expand" variant="secondary" size="sm" @click="collapsed = false"> Show places </Button>
     <div class="home__map">Map placeholder</div>
   </div>
 </template>

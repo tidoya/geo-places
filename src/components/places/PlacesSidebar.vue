@@ -48,9 +48,7 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems());
         Places
         <span v-if="places.length" class="places-sidebar__count">{{ places.length }}</span>
       </h2>
-      <Button variant="ghost" size="sm" class="places-sidebar__toggle" @click="$emit('toggle')">
-        «
-      </Button>
+      <Button variant="ghost" size="sm" class="places-sidebar__toggle" @click="$emit('toggle')"> « </Button>
     </div>
 
     <div ref="scrollRef" class="places-sidebar__scroll">
