@@ -5,6 +5,7 @@ import { Button } from '@/components/common';
 import { useSidebarWidth } from '@/composables/useSidebarWidth';
 
 const { width: sidebarWidth, save: saveSidebarWidth } = useSidebarWidth();
+
 const collapsed = ref(false);
 </script>
 
@@ -12,7 +13,10 @@ const collapsed = ref(false);
   <div class="home">
     <PlacesSidebar v-if="!collapsed" v-model:width="sidebarWidth" @toggle="collapsed = true" @resize-end="saveSidebarWidth" />
     <Button v-else class="home__expand" variant="secondary" size="sm" @click="collapsed = false"> Show places </Button>
-    <div class="home__map">Map placeholder</div>
+    <div class="home__map">
+      <pre></pre>
+      Map placeholder
+    </div>
   </div>
 </template>
 
@@ -36,7 +40,16 @@ const collapsed = ref(false);
   min-width: 0;
   display: grid;
   place-content: center;
+  overflow: auto;
   color: rgba(128, 128, 128, 0.6);
   border-left: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.home__map pre {
+  max-width: 100%;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 </style>

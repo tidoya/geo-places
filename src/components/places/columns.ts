@@ -12,8 +12,12 @@ export const placesColumns = [
     header: () => 'Category',
     cell: (info) => info.getValue(),
   }),
-  columnHelper.accessor('rating', {
-    header: () => 'Rating',
-    cell: (info) => info.getValue()?.toFixed(1) ?? '—',
+  columnHelper.accessor('createdAt', {
+    header: () => 'Added',
+    cell: (info) => {
+      const value = info.getValue();
+      if (!value) return '—';
+      return new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    },
   }),
 ];

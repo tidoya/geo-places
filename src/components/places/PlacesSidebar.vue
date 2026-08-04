@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { getCoreRowModel, useVueTable, FlexRender } from '@tanstack/vue-table';
+import { getCoreRowModel, getSortedRowModel, useVueTable, FlexRender } from '@tanstack/vue-table';
+import type { ColumnSort } from '@tanstack/vue-table';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { usePlaces } from '@/composables/usePlaces';
 import { Button, LoadingSpinner } from '@/components/common';
@@ -21,10 +22,26 @@ function onResizeDown(event: PointerEvent) {
   );
 }
 
+const sorting = ref<ColumnSort[]>([]);
+
 const table = useVueTable({
   data: places,
   columns: placesColumns,
+  state: {
+    get sorting() {
+      return sorting.value;
+    },
+  },
+  onSortingChange: (updater) => {
+    sorting.value = typeof updater === 'function' ? updater(sorting.value) : updater;
+  },
   getCoreRowModel: getCoreRowModel(),
+  getSortedRowModel: getSortedRowModel(),
+});
+
+const sortedRows = computed(() => {
+  void places.value;
+  return table.getRowModel().rows;
 });
 
 const scrollRef = ref<HTMLElement | null>(null);
@@ -32,7 +49,7 @@ const scrollRef = ref<HTMLElement | null>(null);
 const virtualizer = useVirtualizer(
   computed(() => ({
     getScrollElement: () => scrollRef.value,
-    count: places.value.length,
+    count: sortedRows.value.length,
     estimateSize: () => 64,
     overscan: 10,
   })),
@@ -65,8 +82,13 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems());
 
         <div v-else class="places-table" role="table">
           <div v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id" class="places-table__row places-table__row--header" role="row">
-            <div v-for="header in headerGroup.headers" :key="header.id" class="places-table__cell" role="columnheader">
-              <FlexRender :render="header.column.columnDef.header" :props="header.getContext()" />
+            <div v-for="header in headerGroup.headers" :key="header.id" class="places-table__cell places-table__header" role="columnheader">
+              <button type="button" class="places-table__sort" @click="header.column.toggleSorting()">
+                <FlexRender :render="header.column.columnDef.header" :props="header.getContext()" />
+                <span class="places-table__sort-icon" aria-hidden="true">
+                  {{ header.column.getIsSorted() === 'asc' ? '▲' : header.column.getIsSorted() === 'desc' ? '▼' : '↕' }}
+                </span>
+              </button>
             </div>
           </div>
 
@@ -167,7 +189,7 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems());
   left: 0;
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 96px 64px;
+  grid-template-columns: 1fr 96px 108px;
   gap: 8px;
   align-items: center;
   padding: 10px 12px;
@@ -175,12 +197,41 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems());
 }
 
 .places-table__row--header {
-  position: static;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #16171d;
   font-weight: 600;
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: rgba(128, 128, 128, 0.8);
+}
+
+.places-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.places-table__sort-icon {
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.places-table__header:hover .places-table__sort-icon,
+.places-table__sort-icon:not(:empty) {
+  opacity: 1;
 }
 
 .places-table__cell {

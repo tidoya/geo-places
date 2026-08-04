@@ -1,0 +1,22 @@
+#!/bin/sh
+# Auto-format code with Prettier before pushing, then fold changes into HEAD if the work tree was clean.
+
+GLOB="src/**/*.{ts,vue,js,css,scss,json}"
+DIRTY_BEFORE=$(git status --porcelain | wc -l)
+
+npx prettier --write "$GLOB" >/dev/null 2>&1
+
+if [ -n "$(git diff --name-only)" ]; then
+  git add -u
+  if [ "$DIRTY_BEFORE" -eq 0 ]; then
+    git commit --amend --no-edit >/dev/null 2>&1
+    echo "[pre-push] reformat: formatted and amended into HEAD."
+  else
+    git reset >/dev/null 2>&1
+    echo "[pre-push] reformat: prettier changed files but you had uncommitted changes."
+    echo "[pre-push] reformat: please commit them, then push again."
+    exit 1
+  fi
+fi
+
+exit 0
