@@ -1,14 +1,21 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { getCoreRowModel, getSortedRowModel, useVueTable, FlexRender } from '@tanstack/vue-table';
 import type { ColumnSort } from '@tanstack/vue-table';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { usePlaces } from '@/composables/usePlaces';
+import { useSelectionStore } from '@/stores/selection';
 import { Button, LoadingSpinner } from '@/components/common';
 import { placesColumns } from './columns';
 import { startSidebarResize } from './sidebarResize';
+import type { Place } from '@/models/Place';
 
-const { places, isPending, isError, error, refetch } = usePlaces();
+const { places, visiblePlaces, hasMore, loadMore, reset, isPending, isFetching } = usePlaces();
+const selection = useSelectionStore();
+
+function selectRow(place: Place) {
+  selection.select(selection.selectedId === place.id ? null : place.id);
+}
 
 const props = defineProps<{ width: number }>();
 const emit = defineEmits<{ 'update:width': [value: number]; toggle: []; 'resize-end': [] }>();
@@ -25,7 +32,7 @@ function onResizeDown(event: PointerEvent) {
 const sorting = ref<ColumnSort[]>([]);
 
 const table = useVueTable({
-  data: places,
+  data: visiblePlaces,
   columns: placesColumns,
   state: {
     get sorting() {
@@ -56,6 +63,17 @@ const virtualizer = useVirtualizer(
 );
 
 const virtualItems = computed(() => virtualizer.value.getVirtualItems());
+
+watch(
+  () => virtualizer.value.getVirtualItems().at(-1)?.index,
+  (lastIndex) => {
+    if (lastIndex != null && hasMore.value && lastIndex >= visiblePlaces.value.length - 1) {
+      loadMore();
+    }
+  },
+);
+
+watch(places, () => reset());
 </script>
 
 <template>
@@ -63,7 +81,7 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems());
     <div class="container places-sidebar__header">
       <h2 class="places-sidebar__title">
         Places
-        <span v-if="places.length" class="places-sidebar__count">{{ places.length }}</span>
+        <span v-if="places.length" class="places-sidebar__count">{{ visiblePlaces.length }} / {{ places.length }}</span>
       </h2>
       <Button variant="ghost" size="sm" class="places-sidebar__toggle" @click="$emit('toggle')"> « </Button>
     </div>
@@ -71,12 +89,6 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems());
     <div ref="scrollRef" class="places-sidebar__scroll">
       <div class="container">
         <LoadingSpinner v-if="isPending" label="Loading places…" />
-
-        <div v-else-if="isError" class="places-sidebar__state places-sidebar__state--error">
-          <p>Couldn't load places.</p>
-          <p v-if="error" class="places-sidebar__error">{{ error.message }}</p>
-          <Button size="sm" variant="secondary" @click="() => refetch()">Retry</Button>
-        </div>
 
         <div v-else-if="places.length === 0" class="places-sidebar__state">No places found in this area.</div>
 
@@ -97,14 +109,21 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems());
               v-for="virtualRow in virtualItems"
               :key="String(virtualRow.key)"
               class="places-table__row"
+              :class="{ 'places-table__row--selected': table.getRowModel().rows[virtualRow.index].original.id === selection.selectedId }"
               :style="{ transform: `translateY(${virtualRow.start}px)` }"
               role="row"
+              @click="selectRow(table.getRowModel().rows[virtualRow.index].original)"
             >
               <div v-for="cell in table.getRowModel().rows[virtualRow.index].getVisibleCells()" :key="cell.id" class="places-table__cell" role="cell">
                 <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
               </div>
             </div>
           </div>
+
+          <div v-if="isFetching" class="places-sidebar__loadmore">
+            <LoadingSpinner label="Loading more…" />
+          </div>
+          <div v-else-if="!hasMore" class="places-sidebar__loadmore">All loaded.</div>
         </div>
       </div>
     </div>
@@ -171,6 +190,12 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems());
   color: rgba(128, 128, 128, 0.8);
 }
 
+.places-sidebar__loadmore {
+  padding: 12px;
+  font-size: 13px;
+  color: rgba(128, 128, 128, 0.7);
+}
+
 .places-sidebar__state--error {
   color: #c0392b;
 }
@@ -232,6 +257,14 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems());
 .places-table__header:hover .places-table__sort-icon,
 .places-table__sort-icon:not(:empty) {
   opacity: 1;
+}
+
+.places-table__row:not(.places-table__row--header) {
+  cursor: pointer;
+}
+
+.places-table__row--selected {
+  background: rgba(31, 111, 235, 0.15);
 }
 
 .places-table__cell {

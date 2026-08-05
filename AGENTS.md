@@ -16,10 +16,9 @@ npx vue-tsc -b # type-check — run after every change, fix errors
 
 ```
 src/
-  api/         # raw fetch primitives only (overpass.ts, osmTags.ts) — no Vue reactivity
   components/  # UI, grouped by entity (common/, layout/, places/), each folder has index.ts barrel
-  composables/ # ALL hooks (usePlaces, useSidebarWidth, ...) — never put them in api/
-  helpers/     # shared pure functions & constants (clamp, sidebar config) — import `@`
+  composables/ # ALL hooks (usePlaces, useSidebarWidth, ...) together with generated data source
+  helpers/     # shared pure functions & constants (clamp, mockPlaces, sidebar config) — import `@`
   layouts/     # route layout wrappers (DefaultLayout)
   models/      # domain model CLASSES, all extend BaseModel
   pages/       # route views (HomeView)
@@ -35,8 +34,7 @@ src/
 ## Models (IMPORTANT)
 
 - Entities are **classes** extending `BaseModel` (fields `id`, `createdAt`; ctor takes `Partial<T>`).
-- Map raw DTO → instance in a single static mapper (`Place.fromApi`).
-- Data arriving from any source must be constructed into model instances immediately.
+- Data arriving from any source must be constructed into model instances immediately (`new Place({...})`).
 - Keep enums/aliases & geometry DTOs as plain types in `src/types/`.
 
 ## Components, helpers, logic
@@ -47,13 +45,14 @@ src/
 
 ## Data layer
 
-- Server state only via TanStack Query hooks in `src/composables/` — no fetch on mount in components.
-- Source: Overpass API (`VITE_OVERPASS_ENDPOINT`). `api/overpass.ts` maps elements → Place instances.
-- Global `QueryClient` in `main.ts`: queries `staleTime: 60s, refetchOnWindowFocus: false, retry: 0`, mutations `retry: 0`.
+- State only via TanStack Query hooks in `src/composables/` — no data fetching in components.
+- Source: deterministic mock generator `helpers/mockPlaces.ts`. It creates up to 150 `Place` instances from the map viewport bbox (non-network, seeded by bbox for stability across refetches).
+- Map pins use a MapLibre GeoJSON source with `cluster: true` → points merge into clusters as you zoom out; clicking a cluster zooms in.
+- Sidebar list lazy-loads the generated points (infinite scroll, page size 25) while the map shows the full viewport set.
 
 ## State
 
-- Pinia = UI state only (selection, filters, viewport); fetched data lives in query cache only.
+- Pinia = UI state only (selection, filters, viewport); generated data lives in query cache only.
 - Persist UI prefs (e.g. sidebar width) to `localStorage` via helpers/composables.
 
 ## Router
