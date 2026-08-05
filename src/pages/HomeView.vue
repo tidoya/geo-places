@@ -1,23 +1,23 @@
+<template>
+  <div class="home">
+    <PlacesSidebar v-if="!collapsed" v-model:width="sidebarWidth" @toggle="collapsed = true" @resize-end="saveSidebarWidth" />
+    <n-button v-else class="home__expand" size="small" @click="collapsed = false">Show places</n-button>
+    <div class="home__map">
+      <PlacesMap />
+    </div>
+  </div>
+</template>
+
 <script setup lang="ts">
 import { ref } from 'vue';
+import { NButton } from 'naive-ui';
 import { PlacesSidebar, PlacesMap } from '@/components/places';
-import { Button } from '@/components/common';
 import { useSidebarWidth } from '@/composables/useSidebarWidth';
 
 const { width: sidebarWidth, save: saveSidebarWidth } = useSidebarWidth();
 
 const collapsed = ref(false);
 </script>
-
-<template>
-  <div class="home">
-    <PlacesSidebar v-if="!collapsed" v-model:width="sidebarWidth" @toggle="collapsed = true" @resize-end="saveSidebarWidth" />
-    <Button v-else class="home__expand" variant="secondary" size="sm" @click="collapsed = false"> Show places </Button>
-    <div class="home__map">
-      <PlacesMap />
-    </div>
-  </div>
-</template>
 
 <style scoped>
 .home {

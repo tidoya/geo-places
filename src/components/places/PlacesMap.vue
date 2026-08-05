@@ -1,8 +1,14 @@
+<template>
+  <div ref="container" class="places-map"></div>
+</template>
+
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Map as MapLibreMap, GeoJSONSource, setWorkerUrl } from 'maplibre-gl';
+import type { MapLayerMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import type { Feature, FeatureCollection, Point } from 'geojson';
 import { usePlaces } from '@/composables/usePlaces';
 import { useSelectionStore } from '@/stores/selection';
 import { useViewportStore } from '@/stores/viewport';
@@ -22,6 +28,9 @@ const { places } = usePlaces();
 const viewport = useViewportStore();
 const selection = useSelectionStore();
 
+type PlaceFeatureProperties = { id: string; name: string; category: string };
+type PlaceFeatureCollection = FeatureCollection<Point, PlaceFeatureProperties>;
+
 function boundingBoxToBounds(b: BoundingBox): [[number, number], [number, number]] {
   return [
     [b.west, b.south],
@@ -29,10 +38,10 @@ function boundingBoxToBounds(b: BoundingBox): [[number, number], [number, number
   ];
 }
 
-function featureCollection() {
+function featureCollection(): PlaceFeatureCollection {
   return {
     type: 'FeatureCollection',
-    features: places.value.map((p) => ({
+    features: places.value.map((p): Feature<Point, PlaceFeatureProperties> => ({
       type: 'Feature',
       properties: { id: p.id, name: p.name, category: p.category },
       geometry: { type: 'Point', coordinates: [p.longitude, p.latitude] },
@@ -42,20 +51,23 @@ function featureCollection() {
 
 function updateSource() {
   const source = map?.getSource('places') as GeoJSONSource | undefined;
-  source?.setData(featureCollection() as any);
+  source?.setData(featureCollection());
 }
 
-function onClusterClick(event: any) {
+function onClusterClick(event: MapLayerMouseEvent) {
   if (!map) return;
-  const clusterId = event.features[0]?.properties?.cluster_id;
+  const feature = event.features?.[0];
+  if (!feature) return;
+  const clusterId = feature.properties.cluster_id as number;
+  const coordinates = (feature.geometry as Point).coordinates as [number, number];
   const source = map.getSource('places') as GeoJSONSource;
   source.getClusterExpansionZoom(clusterId).then((zoom) => {
-    map!.easeTo({ center: event.features[0].geometry.coordinates, zoom });
+    map!.easeTo({ center: coordinates, zoom });
   });
 }
 
-function onPointClick(event: any) {
-  const id = event.features[0]?.properties?.id;
+function onPointClick(event: MapLayerMouseEvent) {
+  const id = event.features?.[0]?.properties?.id as string | undefined;
   if (!id) return;
   selection.select(selection.selectedId === id ? null : id);
 }
@@ -63,11 +75,7 @@ function onPointClick(event: any) {
 function applySelection() {
   if (!map) return;
   if (selection.selectedId) {
-    map.setFilter('selected-point', [
-      'all',
-      ['!', ['has', 'point_count']],
-      ['==', ['get', 'id'], selection.selectedId],
-    ]);
+    map.setFilter('selected-point', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'id'], selection.selectedId]]);
   } else {
     map.setFilter('selected-point', ['==', ['get', 'id'], '']);
   }
@@ -112,7 +120,7 @@ onMounted(() => {
   map.on('load', () => {
     map!.addSource('places', {
       type: 'geojson',
-      data: featureCollection() as any,
+      data: featureCollection(),
       cluster: true,
       clusterMaxZoom: 14,
       clusterRadius: 50,
@@ -195,10 +203,6 @@ onBeforeUnmount(() => {
   map = null;
 });
 </script>
-
-<template>
-  <div ref="container" class="places-map"></div>
-</template>
 
 <style scoped>
 .places-map {

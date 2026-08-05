@@ -1,3 +1,64 @@
+<template>
+  <aside class="places-sidebar" :style="{ width: `${width}px` }">
+    <div class="container places-sidebar__header">
+      <h2 class="places-sidebar__title">
+        Places
+        <span v-if="places.length" class="places-sidebar__count">{{ visiblePlaces.length }} / {{ places.length }}</span>
+      </h2>
+      <n-button quaternary size="small" class="places-sidebar__toggle" @click="$emit('toggle')"> « </n-button>
+    </div>
+
+    <div ref="scrollRef" class="places-sidebar__scroll">
+      <div class="container">
+        <n-spin :show="isPending" size="small">
+          <div v-if="places.length === 0" class="places-sidebar__state">No places found in this area.</div>
+
+          <div v-else class="places-table" role="table">
+            <div v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id" class="places-table__row places-table__row--header" role="row">
+              <div v-for="header in headerGroup.headers" :key="header.id" class="places-table__cell places-table__header" role="columnheader">
+                <button type="button" class="places-table__sort" @click="header.column.toggleSorting()">
+                  <FlexRender :render="header.column.columnDef.header" :props="header.getContext()" />
+                  <span class="places-table__sort-icon" aria-hidden="true">
+                    {{ header.column.getIsSorted() === 'asc' ? '▲' : header.column.getIsSorted() === 'desc' ? '▼' : '↕' }}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="places-table__body" :style="{ height: `${virtualizer.getTotalSize()}px` }" role="rowgroup">
+              <div
+                v-for="virtualRow in virtualItems"
+                :key="String(virtualRow.key)"
+                class="places-table__row"
+                :class="{ 'places-table__row--selected': table.getRowModel().rows[virtualRow.index].original.id === selection.selectedId }"
+                :style="{ transform: `translateY(${virtualRow.start}px)` }"
+                role="row"
+                @click="selectRow(table.getRowModel().rows[virtualRow.index].original)"
+              >
+                <div
+                  v-for="cell in table.getRowModel().rows[virtualRow.index].getVisibleCells()"
+                  :key="cell.id"
+                  class="places-table__cell"
+                  role="cell"
+                >
+                  <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
+                </div>
+              </div>
+            </div>
+
+            <div v-if="isFetching" class="places-sidebar__loadmore">
+              <n-spin size="small" />
+            </div>
+            <div v-else-if="!hasMore" class="places-sidebar__loadmore">All loaded.</div>
+          </div>
+        </n-spin>
+      </div>
+    </div>
+
+    <div class="places-sidebar__resize" role="separator" aria-orientation="vertical" @pointerdown="onResizeDown"></div>
+  </aside>
+</template>
+
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { getCoreRowModel, getSortedRowModel, useVueTable, FlexRender } from '@tanstack/vue-table';
@@ -5,7 +66,7 @@ import type { ColumnSort } from '@tanstack/vue-table';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { usePlaces } from '@/composables/usePlaces';
 import { useSelectionStore } from '@/stores/selection';
-import { Button, LoadingSpinner } from '@/components/common';
+import { NButton, NSpin } from 'naive-ui';
 import { placesColumns } from './columns';
 import { startSidebarResize } from './sidebarResize';
 import type { Place } from '@/models/Place';
@@ -75,62 +136,6 @@ watch(
 
 watch(places, () => reset());
 </script>
-
-<template>
-  <aside class="places-sidebar" :style="{ width: `${width}px` }">
-    <div class="container places-sidebar__header">
-      <h2 class="places-sidebar__title">
-        Places
-        <span v-if="places.length" class="places-sidebar__count">{{ visiblePlaces.length }} / {{ places.length }}</span>
-      </h2>
-      <Button variant="ghost" size="sm" class="places-sidebar__toggle" @click="$emit('toggle')"> « </Button>
-    </div>
-
-    <div ref="scrollRef" class="places-sidebar__scroll">
-      <div class="container">
-        <LoadingSpinner v-if="isPending" label="Loading places…" />
-
-        <div v-else-if="places.length === 0" class="places-sidebar__state">No places found in this area.</div>
-
-        <div v-else class="places-table" role="table">
-          <div v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id" class="places-table__row places-table__row--header" role="row">
-            <div v-for="header in headerGroup.headers" :key="header.id" class="places-table__cell places-table__header" role="columnheader">
-              <button type="button" class="places-table__sort" @click="header.column.toggleSorting()">
-                <FlexRender :render="header.column.columnDef.header" :props="header.getContext()" />
-                <span class="places-table__sort-icon" aria-hidden="true">
-                  {{ header.column.getIsSorted() === 'asc' ? '▲' : header.column.getIsSorted() === 'desc' ? '▼' : '↕' }}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <div class="places-table__body" :style="{ height: `${virtualizer.getTotalSize()}px` }" role="rowgroup">
-            <div
-              v-for="virtualRow in virtualItems"
-              :key="String(virtualRow.key)"
-              class="places-table__row"
-              :class="{ 'places-table__row--selected': table.getRowModel().rows[virtualRow.index].original.id === selection.selectedId }"
-              :style="{ transform: `translateY(${virtualRow.start}px)` }"
-              role="row"
-              @click="selectRow(table.getRowModel().rows[virtualRow.index].original)"
-            >
-              <div v-for="cell in table.getRowModel().rows[virtualRow.index].getVisibleCells()" :key="cell.id" class="places-table__cell" role="cell">
-                <FlexRender :render="cell.column.columnDef.cell" :props="cell.getContext()" />
-              </div>
-            </div>
-          </div>
-
-          <div v-if="isFetching" class="places-sidebar__loadmore">
-            <LoadingSpinner label="Loading more…" />
-          </div>
-          <div v-else-if="!hasMore" class="places-sidebar__loadmore">All loaded.</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="places-sidebar__resize" role="separator" aria-orientation="vertical" @pointerdown="onResizeDown"></div>
-  </aside>
-</template>
 
 <style scoped>
 .places-sidebar {
@@ -225,7 +230,7 @@ watch(places, () => reset());
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #16171d;
+  background: var(--color-bg);
   font-weight: 600;
   font-size: 13px;
   text-transform: uppercase;

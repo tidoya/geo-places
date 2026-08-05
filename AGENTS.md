@@ -31,6 +31,15 @@ src/
 
 - Use `@` alias → `src/`. Import components via barrel: `@/components/places`, `@/components/common`, `@/components/layout`.
 
+## Type safety (IMPORTANT)
+
+- NEVER use `any`. Always type everything explicitly, including function params/returns and casts. Prefer precise types (e.g. Maplibre `MapLayerMouseEvent`, GeoJSON `FeatureCollection<...>` over opaque casts).
+- Avoid `as` casts unless a structural / type widening truly requires them; use `as const` or descriptive element types instead.
+
+## SFC structure
+
+- Single-file components (`.vue`) must be ordered: `<template>` first, then `<script>`, then `<style>`, `<  style>` last.
+
 ## Models (IMPORTANT)
 
 - Entities are **classes** extending `BaseModel` (fields `id`, `createdAt`; ctor takes `Partial<T>`).

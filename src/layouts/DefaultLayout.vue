@@ -1,7 +1,3 @@
-<script setup lang="ts">
-import { AppHeader, AppFooter } from '@/components/layout';
-</script>
-
 <template>
   <div class="layout">
     <AppHeader />
@@ -11,6 +7,10 @@ import { AppHeader, AppFooter } from '@/components/layout';
     <AppFooter />
   </div>
 </template>
+
+<script setup lang="ts">
+import { AppHeader, AppFooter } from '@/components/layout';
+</script>
 
 <style scoped>
 .layout {
