@@ -1,5 +1,4 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { makeAutoObservable } from 'mobx';
 import type { LatLng } from '@/types/place';
 
 const [lat, lng] = (import.meta.env.VITE_DEFAULT_CENTER ?? '52.5200,13.4050').split(',').map(Number);
@@ -7,14 +6,18 @@ const [lat, lng] = (import.meta.env.VITE_DEFAULT_CENTER ?? '52.5200,13.4050').sp
 export const DEFAULT_CENTER: LatLng = { lat, lng };
 export const DEFAULT_RADIUS_KM = 1.5;
 
-export const useViewportStore = defineStore('viewport', () => {
-  const center = ref<LatLng>({ ...DEFAULT_CENTER });
-  const radiusKm = ref(DEFAULT_RADIUS_KM);
+export class ViewportStore {
+  center: LatLng = { ...DEFAULT_CENTER };
+  radiusKm: number = DEFAULT_RADIUS_KM;
 
-  function setViewport(nextCenter: LatLng, nextRadiusKm: number) {
-    center.value = nextCenter;
-    radiusKm.value = nextRadiusKm;
+  constructor() {
+    makeAutoObservable(this);
   }
 
-  return { center, radiusKm, setViewport };
-});
+  setViewport(nextCenter: LatLng, nextRadiusKm: number) {
+    this.center = nextCenter;
+    this.radiusKm = nextRadiusKm;
+  }
+}
+
+export const viewportStore = new ViewportStore();

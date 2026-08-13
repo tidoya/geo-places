@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia';
+import { makeAutoObservable } from 'mobx';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
@@ -9,14 +9,17 @@ function loadThemePreference(): ThemePreference {
   return stored === 'light' || stored === 'dark' ? stored : 'system';
 }
 
-export const useSettingsStore = defineStore('settings', {
-  state: () => ({
-    themePreference: loadThemePreference(),
-  }),
-  actions: {
-    setThemePreference(pref: ThemePreference) {
-      this.themePreference = pref;
-      localStorage.setItem(STORAGE_KEY, pref);
-    },
-  },
-});
+export class SettingsStore {
+  themePreference: ThemePreference = loadThemePreference();
+
+  constructor() {
+    makeAutoObservable(this);
+  }
+
+  setThemePreference(pref: ThemePreference) {
+    this.themePreference = pref;
+    localStorage.setItem(STORAGE_KEY, pref);
+  }
+}
+
+export const settingsStore = new SettingsStore();

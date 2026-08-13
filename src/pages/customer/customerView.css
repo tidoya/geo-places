@@ -1,0 +1,50 @@
+.customer {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+.customer__sidebar {
+  width: 320px;
+  min-width: 260px;
+  border-right: 1px solid rgba(128, 128, 128, 0.25);
+  overflow-y: auto;
+}
+
+.customer__sidebar-inner {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.customer__heading {
+  margin: 0;
+  font-size: 18px;
+}
+
+.customer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.customer__content {
+  flex: 1;
+  min-width: 0;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.customer__track {
+  height: 300px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+}

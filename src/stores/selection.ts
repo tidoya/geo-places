@@ -1,12 +1,15 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { makeAutoObservable } from 'mobx';
 
-export const useSelectionStore = defineStore('selection', () => {
-  const selectedId = ref<string | null>(null);
+export class SelectionStore {
+  selectedId: string | null = null;
 
-  function select(id: string | null) {
-    selectedId.value = id;
+  constructor() {
+    makeAutoObservable(this);
   }
 
-  return { selectedId, select };
-});
+  select(id: string | null) {
+    this.selectedId = id;
+  }
+}
+
+export const selectionStore = new SelectionStore();

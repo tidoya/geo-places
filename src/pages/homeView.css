@@ -1,0 +1,20 @@
+.home {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+.home__expand {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+}
+
+.home__map {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  border-left: 1px solid rgba(128, 128, 128, 0.25);
+}

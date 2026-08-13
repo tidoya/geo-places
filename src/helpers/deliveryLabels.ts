@@ -1,9 +1,10 @@
-import type { TagProps } from 'naive-ui';
-import type { OrderStatus, DeliveryStatus, CourierStatus } from '@/types/delivery';
+import type { CourierStatus, DeliveryStatus, OrderStatus } from '@/types/delivery';
+
+export type TagType = 'default' | 'primary' | 'info' | 'warning' | 'success' | 'error';
 
 export type StatusMeta = {
   label: string;
-  type: TagProps['type'];
+  type: TagType;
 };
 
 export const orderStatusMeta: Record<OrderStatus, StatusMeta> = {

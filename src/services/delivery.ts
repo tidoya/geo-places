@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/vue-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { generateMockDelivery, type DeliveryDataset } from '@/helpers/mockDelivery';
 import { Courier } from '@/models/Courier';
 import { Delivery } from '@/models/Delivery';

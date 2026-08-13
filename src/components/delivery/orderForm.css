@@ -1,0 +1,23 @@
+.order-form {
+  width: 100%;
+}
+
+.order-form__title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.order-form__item {
+  flex: 1;
+  min-width: 140px;
+}
+
+.order-form__sm {
+  width: 90px;
+}
+
+.order-form__items {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}

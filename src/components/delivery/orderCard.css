@@ -1,0 +1,36 @@
+.order-card {
+  width: 100%;
+  cursor: pointer;
+}
+
+.order-card--active {
+  border-color: #1f6feb;
+}
+
+.order-card__id {
+  font-weight: 600;
+  font-size: 13px;
+  color: rgba(128, 128, 128, 0.8);
+}
+
+.order-card__date {
+  font-size: 12px;
+  color: rgba(128, 128, 128, 0.7);
+}
+
+.order-card__payment {
+  font-size: 12px;
+  color: rgba(128, 128, 128, 0.8);
+}
+
+.order-card__total {
+  font-weight: 600;
+}
+
+.order-card__items {
+  font-size: 13px;
+  color: rgba(128, 128, 128, 0.85);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,5 +1,10 @@
-export { default as DeliveriesMap } from './DeliveriesMap.vue';
-export { default as DeliveryCard } from './DeliveryCard.vue';
-export { default as OrderCard } from './OrderCard.vue';
-export { default as OrderDetails } from './OrderDetails.vue';
-export { default as OrderForm } from './OrderForm.vue';
+export { DeliveriesMap } from './DeliveriesMap';
+export type { DeliveriesMapProps } from './DeliveriesMap';
+export { DeliveryCard } from './DeliveryCard';
+export type { DeliveryCardProps } from './DeliveryCard';
+export { OrderCard } from './OrderCard';
+export type { OrderCardProps } from './OrderCard';
+export { OrderDetails } from './OrderDetails';
+export type { OrderDetailsProps } from './OrderDetails';
+export { OrderForm } from './OrderForm';
+export type { OrderFormProps } from './OrderForm';

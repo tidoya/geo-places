@@ -1,0 +1,8 @@
+.order-details {
+  width: 100%;
+}
+
+.order-details__id {
+  margin: 0;
+  font-size: 20px;
+}

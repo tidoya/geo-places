@@ -1,7 +1,8 @@
-import { createColumnHelper } from '@tanstack/vue-table';
+import { legacyCreateColumnHelper } from '@tanstack/react-table/legacy';
+import type { LegacyColumnDef } from '@tanstack/react-table/legacy';
 import type { Place } from '@/models/Place';
 
-const columnHelper = createColumnHelper<Place>();
+const columnHelper = legacyCreateColumnHelper<Place>();
 
 export const placesColumns = [
   columnHelper.accessor('name', {
@@ -20,4 +21,4 @@ export const placesColumns = [
       return new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     },
   }),
-];
+] as unknown as LegacyColumnDef<Place>[];

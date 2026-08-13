@@ -1,7 +1,7 @@
 #!/bin/sh
 # Auto-format code with Prettier before pushing, then fold changes into HEAD if the work tree was clean.
 
-GLOB="src/**/*.{ts,vue,js,css,scss,json}"
+GLOB="src/**/*.{ts,tsx,js,css,scss,json}"
 DIRTY_BEFORE=$(git status --porcelain | wc -l)
 
 npx prettier --write "$GLOB" >/dev/null 2>&1

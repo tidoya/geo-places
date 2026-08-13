@@ -1,7 +1,9 @@
 import { clamp } from '@/helpers/clamp';
-import { SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH } from '@/components/places/sidebar';
+import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from '@/components/places/sidebar';
 
-export function startSidebarResize(event: PointerEvent, width: number, onWidth: (width: number) => void, onEnd: () => void) {
+type ResizeStartEvent = { clientX: number; preventDefault: () => void };
+
+export function startSidebarResize(event: ResizeStartEvent, width: number, onWidth: (width: number) => void, onEnd: () => void) {
   event.preventDefault();
   const startX = event.clientX;
   const startWidth = width;

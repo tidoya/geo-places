@@ -1,0 +1,14 @@
+.delivery-card {
+  width: 100%;
+}
+
+.delivery-card__id {
+  font-weight: 600;
+  font-size: 13px;
+  color: rgba(128, 128, 128, 0.8);
+}
+
+.delivery-card__route {
+  margin: 0;
+  font-size: 14px;
+}
